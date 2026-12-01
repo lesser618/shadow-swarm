@@ -2,6 +2,8 @@
   "protocol_version": "1.0.0",
   "swarm_id": "perennial-shadow.local",
   "owner_handle": "perennial-architect",
+  "endpoint": "https://shadow-swarm-iot-bridge.lesser618.workers.dev",
+  "public_key_ed25519": "H3Y0JMJHgdNGxpc_WmxhtO9AGmtzlyOu6BLqxWxmO5Q",
   "trust_policy": {
     "default_tier": 2,
     "max_requests_per_hour": 30,

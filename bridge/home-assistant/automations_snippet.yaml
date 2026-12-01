@@ -1,7 +1,29 @@
 # Add to Home Assistant configuration.yaml (store secrets in secrets.yaml)
-# Note: For HMAC-signed payloads from Home Assistant, run ha_event_relay.py locally
-# or configure a local AppDaemon/Pyscript hook to sign X-Swarm-Signature.
+#
+# Required entries in Home Assistant `secrets.yaml`:
+#   shadow_swarm_bridge_url: "https://shadow-swarm-iot-bridge.lesser618.workers.dev/events/webhook"
+#   shadow_swarm_hmac_env: "REPLACE_WITH_SWARM_HMAC_SECRET"
+#
+# Option A (Recommended): Sign & dispatch via stdlib `ha_event_relay.py` (`X-Swarm-Signature` HMAC-SHA256)
+shell_command:
+  shadow_swarm_relay_telemetry: >-
+    SWARM_HMAC_SECRET="{{ hmac_secret }}"
+    SHADOW_SWARM_BRIDGE_URL="https://shadow-swarm-iot-bridge.lesser618.workers.dev/events/webhook"
+    python3 /config/scripts/ha_event_relay.py send-ha
+    --entity-id "{{ entity_id }}"
+    --state "{{ new_state }}"
+    --old-state "{{ old_state }}"
+    --area "{{ area }}"
+  shadow_swarm_relay_actuation: >-
+    SWARM_HMAC_SECRET="{{ hmac_secret }}"
+    SHADOW_SWARM_BRIDGE_URL="https://shadow-swarm-iot-bridge.lesser618.workers.dev/events/webhook"
+    python3 /config/scripts/ha_event_relay.py send-ha
+    --entity-id "{{ entity_id }}"
+    --state "{{ new_state }}"
+    --service "{{ requested_service }}"
+    --area "{{ area }}"
 
+# Option B: Pre-signed payload via Pyscript / AppDaemon hook
 rest_command:
   shadow_swarm_notify:
     url: !secret shadow_swarm_bridge_url
@@ -11,14 +33,33 @@ rest_command:
       X-Swarm-Signature: "{{ signature }}"
     payload: "{{ payload }}"
 
-# Example automation triggering on a sensor state change (Tier 0 read-only telemetry)
 automation:
-  - alias: "Shadow Swarm - Forward Front Door Sensor Telemetry"
+  # 1. Tier 0 Autonomous Telemetry -> ingested into Supabase `public.swarm_events`
+  - alias: "Shadow Swarm - Forward Front Door Sensor Telemetry (Tier 0)"
+    mode: queued
     trigger:
       - platform: state
         entity_id: binary_sensor.front_door_contact
     action:
-      - service: system_log.write
+      - service: shell_command.shadow_swarm_relay_telemetry
         data:
-          message: "Forwarding front door telemetry via local ha_event_relay.py"
-          level: info
+          hmac_secret: !secret shadow_swarm_hmac_env
+          entity_id: "{{ trigger.entity_id }}"
+          new_state: "{{ trigger.to_state.state }}"
+          old_state: "{{ trigger.from_state.state if trigger.from_state else 'unknown' }}"
+          area: "entryway"
+
+  # 2. Tier 2 Physical Actuation Request -> held as `pending_approval` in `public.swarm_approvals`
+  - alias: "Shadow Swarm - Request Front Door Unlock Approval (Tier 2)"
+    mode: single
+    trigger:
+      - platform: event
+        event_type: shadow_swarm_request_unlock
+    action:
+      - service: shell_command.shadow_swarm_relay_actuation
+        data:
+          hmac_secret: !secret shadow_swarm_hmac_env
+          entity_id: "lock.front_door"
+          new_state: "unlocked"
+          requested_service: "lock.unlock"
+          area: "entryway"

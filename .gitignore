@@ -1,10 +1,11 @@
-# Local Worker & environment secrets (never commit)
+# Local Worker, Swarm state & environment secrets (never commit)
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
 .env
 .env.*
 !.env.example
+.swarm-state/
 
 # Node / Cloudflare Wrangler artifacts
 node_modules/

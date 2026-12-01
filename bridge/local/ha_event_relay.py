@@ -20,6 +20,8 @@ import urllib.request
 import uuid
 from typing import Any
 
+DEFAULT_BRIDGE_URL = "https://shadow-swarm-iot-bridge.lesser618.workers.dev/events/webhook"
+
 ACTUATION_DOMAINS = frozenset({
     "lock",
     "alarm_control_panel",
@@ -135,8 +137,8 @@ def cmd_self_test() -> int:
     assert verify_signature(secret, raw + b"tamper", sig) is False
 
     # 4. Dry-run dispatch test
-    res = dispatch_event("https://bridge.example.workers.dev/events/webhook", secret, lock_req, dry_run=True)
-    assert res["dry_run"] is True and res["trust_tier"] == 2
+    res = dispatch_event(DEFAULT_BRIDGE_URL, secret, lock_req, dry_run=True)
+    assert res["dry_run"] is True and res["trust_tier"] == 2 and res["target_url"] == DEFAULT_BRIDGE_URL
 
     print(json.dumps({"self_test": "PASS", "checks_passed": 4}, indent=2))
     return 0
@@ -152,7 +154,7 @@ def main() -> int:
     p_send.add_argument("--old-state", default=None)
     p_send.add_argument("--area", default=None)
     p_send.add_argument("--service", default=None, help="Optional HA service call (triggers Tier 2 gating)")
-    p_send.add_argument("--url", default=os.environ.get("SHADOW_SWARM_BRIDGE_URL", "http://127.0.0.1:8787/events/webhook"))
+    p_send.add_argument("--url", default=os.environ.get("SHADOW_SWARM_BRIDGE_URL", DEFAULT_BRIDGE_URL))
     p_send.add_argument("--secret", default=os.environ.get("SWARM_HMAC_SECRET", ""))
     p_send.add_argument("--dry-run", action="store_true", help="Print signed envelope without sending HTTP request")
 
