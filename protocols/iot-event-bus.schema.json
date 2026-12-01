@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shadow-swarm.local/schemas/iot-event-bus/v1.0.json",
+  "title": "Shadow Swarm IoT & Real-Time Event Envelope v1.0",
+  "description": "Normalized event contract for MQTT, Home Assistant, and internet webhook adapters.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "timestamp_utc",
+    "source",
+    "event_type",
+    "priority",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "idempotency_key": {
+      "type": "string"
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "adapter",
+        "device_or_service_id"
+      ],
+      "properties": {
+        "adapter": {
+          "type": "string",
+          "enum": [
+            "mqtt",
+            "home_assistant",
+            "webhook",
+            "browser",
+            "workspace"
+          ]
+        },
+        "device_or_service_id": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        }
+      }
+    },
+    "event_type": {
+      "type": "string",
+      "description": "Dot-delimited event name, e.g. iot.sensor.motion or web.alert.billing"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "low",
+        "normal",
+        "high",
+        "critical"
+      ]
+    },
+    "requires_actuation": {
+      "type": "boolean",
+      "default": false
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

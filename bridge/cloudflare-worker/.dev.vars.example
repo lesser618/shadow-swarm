@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npx wrangler dev` (never commit .dev.vars)
+SWARM_HMAC_SECRET=replace-with-32-byte-random-hex
+APPROVAL_API_TOKEN=replace-with-32-byte-random-hex
+SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=replace-with-supabase-service-role-key
+# Optional: only set if you want approved Tier-2 decisions dispatched back to Home Assistant
+HA_BASE_URL=https://your-home-assistant.example.com
+HA_LONG_LIVED_TOKEN=replace-with-ha-token

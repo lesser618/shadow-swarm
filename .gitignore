@@ -1,0 +1,16 @@
+# Local Worker & environment secrets (never commit)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+
+# Node / Cloudflare Wrangler artifacts
+node_modules/
+.wrangler/
+
+# Python cache & local audit scratch outputs
+__pycache__/
+*.py[cod]
+audit-report*.json

@@ -1,0 +1,202 @@
+{
+  "protocol_version": "1.0.0",
+  "swarm_id": "perennial-shadow.local",
+  "owner_handle": "perennial-architect",
+  "trust_policy": {
+    "default_tier": 2,
+    "max_requests_per_hour": 30,
+    "require_signed_envelopes": true,
+    "allowed_peer_swarms": []
+  },
+  "capabilities": [
+    {
+      "id": "research-digest",
+      "summary": "Compiles primary-source technical research briefs with cited findings and zero local workspace disclosure.",
+      "trust_tier": 0,
+      "idempotent": true,
+      "max_latency_ms": 30000,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "topic"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "topic": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 240
+          },
+          "max_sources": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "brief_markdown",
+          "citations"
+        ],
+        "properties": {
+          "brief_markdown": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "collaborative-spec-review",
+      "summary": "Runs a fail-closed, read-only architecture, security, and schema audit on a shared technical spec or manifest.",
+      "trust_tier": 0,
+      "idempotent": true,
+      "max_latency_ms": 20000,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "spec_markdown"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "spec_markdown": {
+            "type": "string",
+            "maxLength": 32768
+          },
+          "artifact_type": {
+            "type": "string",
+            "enum": [
+              "architecture-spec",
+              "swarm-manifest",
+              "iot-schema"
+            ]
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "verdict",
+          "findings"
+        ],
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL"
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "iot-telemetry-snapshot",
+      "summary": "Returns sanitized, read-only sensor telemetry summaries normalized to iot-event-bus v1.0; physical actuation is never exposed.",
+      "trust_tier": 0,
+      "idempotent": true,
+      "max_latency_ms": 5000,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "sensor_class"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sensor_class": {
+            "type": "string",
+            "enum": [
+              "temperature",
+              "humidity",
+              "motion",
+              "occupancy"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "events",
+          "redacted"
+        ],
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "redacted": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "schedule-availability-check",
+      "summary": "Returns coarse free/busy time windows without exposing private event titles, attendees, or descriptions.",
+      "trust_tier": 0,
+      "idempotent": true,
+      "max_latency_ms": 5000,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "start_iso",
+          "end_iso",
+          "duration_minutes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "start_iso": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end_iso": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 480
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "available_slots"
+        ],
+        "properties": {
+          "available_slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -92,6 +92,14 @@ class TestWellKnownSearch(unittest.TestCase):
             url, "https://developers.cloudflare.com/.well-known/search?q=markdown+agents"
         )
 
+    def test_rejects_non_http_url_schemes(self) -> None:
+        with self.assertRaises(ValueError):
+            well_known_search.build_search_url("file:///etc/hosts", "localhost")
+        err_buf = io.StringIO()
+        with contextlib.redirect_stderr(err_buf):
+            rc = well_known_search.main(["file:///etc/hosts", "localhost"])
+        self.assertEqual(rc, 2)
+
     def test_live_loopback_search_accept_header_and_html_comparison(self) -> None:
         server = ThreadingHTTPServer(("127.0.0.1", 0), _SearchHandler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)

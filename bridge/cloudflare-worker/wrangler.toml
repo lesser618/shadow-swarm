@@ -1,0 +1,9 @@
+name = "shadow-swarm-iot-bridge"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

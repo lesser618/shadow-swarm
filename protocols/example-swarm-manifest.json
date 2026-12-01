@@ -1,0 +1,96 @@
+{
+  "protocol_version": "1.0.0",
+  "swarm_id": "lucas-shadow.local",
+  "owner_handle": "lucas",
+  "endpoint": "https://swarm.example.com/a2a/v1",
+  "public_key_ed25519": "REPLACE_WITH_BASE64URL_ED25519_PUBLIC_KEY",
+  "trust_policy": {
+    "default_tier": 2,
+    "max_requests_per_hour": 60,
+    "require_signed_envelopes": true,
+    "allowed_peer_swarms": []
+  },
+  "capabilities": [
+    {
+      "id": "schedule-availability-check",
+      "summary": "Returns free/busy time windows without exposing private event titles.",
+      "trust_tier": 0,
+      "idempotent": true,
+      "max_latency_ms": 5000,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "start_iso",
+          "end_iso",
+          "duration_minutes"
+        ],
+        "properties": {
+          "start_iso": {
+            "type": "string"
+          },
+          "end_iso": {
+            "type": "string"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 15
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "available_slots"
+        ],
+        "properties": {
+          "available_slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "collaborative-spec-review",
+      "summary": "Runs read-only architecture and security audit on a shared technical spec.",
+      "trust_tier": 0,
+      "idempotent": true,
+      "max_latency_ms": 30000,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "spec_markdown"
+        ],
+        "properties": {
+          "spec_markdown": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "verdict",
+          "findings"
+        ],
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL"
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

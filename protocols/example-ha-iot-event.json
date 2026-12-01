@@ -1,0 +1,21 @@
+{
+  "event_id": "evt-ha-lock-9f8e7d6c",
+  "idempotency_key": "idem-ha-lock-9f8e7d6c",
+  "timestamp_utc": "2026-11-30T12:05:00Z",
+  "source": {
+    "adapter": "home_assistant",
+    "device_or_service_id": "lock.front_door",
+    "location": "entryway"
+  },
+  "event_type": "iot.lock.unlock",
+  "priority": "critical",
+  "requires_actuation": true,
+  "payload": {
+    "domain": "lock",
+    "service": "unlock",
+    "entity_id": "lock.front_door",
+    "service_data": {
+      "entity_id": "lock.front_door"
+    }
+  }
+}

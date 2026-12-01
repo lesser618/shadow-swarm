@@ -20,14 +20,23 @@ def estimate_tokens(text: str) -> int:
     return 0 if not text else (len(text) + 3) // 4
 
 
+def _validate_http_url(url: str) -> str:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError(f"Only http:// and https:// URLs are permitted: {url!r}")
+    return url
+
+
 def build_search_url(domain: str, query: str) -> str:
     base = domain.strip().rstrip("/")
-    if not base.startswith(("http://", "https://")):
+    if "://" not in base:
         base = f"https://{base}"
+    _validate_http_url(base)
     return f"{base}/.well-known/search?{urllib.parse.urlencode({'q': query.strip()})}"
 
 
 def _fetch_text(url: str, accept: str, timeout: float = 10.0) -> str:
+    _validate_http_url(url)
     req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
         return resp.read().decode("utf-8", errors="replace")
@@ -116,6 +125,9 @@ def main(argv: list[str] | None = None) -> int:
             if args.compare_url
             else search_well_known(args.domain, args.query, args.top_k, args.max_tokens)
         )
+    except ValueError as exc:
+        print(json.dumps({"error": str(exc)}), file=sys.stderr)
+        return 2
     except urllib.error.HTTPError as exc:
         retry_after = exc.headers.get("Retry-After")
         exc.close()

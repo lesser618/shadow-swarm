@@ -1,0 +1,24 @@
+# Add to Home Assistant configuration.yaml (store secrets in secrets.yaml)
+# Note: For HMAC-signed payloads from Home Assistant, run ha_event_relay.py locally
+# or configure a local AppDaemon/Pyscript hook to sign X-Swarm-Signature.
+
+rest_command:
+  shadow_swarm_notify:
+    url: !secret shadow_swarm_bridge_url
+    method: POST
+    content_type: "application/json"
+    headers:
+      X-Swarm-Signature: "{{ signature }}"
+    payload: "{{ payload }}"
+
+# Example automation triggering on a sensor state change (Tier 0 read-only telemetry)
+automation:
+  - alias: "Shadow Swarm - Forward Front Door Sensor Telemetry"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.front_door_contact
+    action:
+      - service: system_log.write
+        data:
+          message: "Forwarding front door telemetry via local ha_event_relay.py"
+          level: info
