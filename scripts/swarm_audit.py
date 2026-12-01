@@ -655,8 +655,9 @@ def _group_logical_statements(lines: list[tuple[int, str]]) -> list[tuple[int, s
 
 def _classify_assertions_in_stmt(stmt_text: str) -> list[tuple[int, bool]]:
     """Return list of (strength_score, is_tautology) for assertions in one statement."""
+    candidate = f"{stmt_text.rstrip()}\n    pass" if stmt_text.rstrip().endswith(":") else stmt_text
     try:
-        tree = ast.parse(stmt_text)
+        tree = ast.parse(candidate)
     except SyntaxError:
         return []
 
